@@ -63,8 +63,7 @@ let {
     bind:this={ref}
     data-slot="button"
     class={cn(buttonVariants({ variant, size }), className)}
-    href={/* eslint-disable-line svelte/no-navigation-without-resolve */
-    disabled ? undefined : href}
+    href={disabled ? undefined : href}
     aria-disabled={disabled}
     role={disabled ? 'link' : undefined}
     tabindex={disabled ? -1 : undefined}
