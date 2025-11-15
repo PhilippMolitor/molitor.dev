@@ -10,12 +10,11 @@ export default defineConfig(() => {
       sveltekit(),
       devtoolsJson(),
       tailwindcss(),
-      paraglideVitePlugin({ project: './project.inlang', outdir: './src/lib/i18n' }),
+      paraglideVitePlugin({
+        project: './project.inlang',
+        outdir: './src/lib/i18n',
+        strategy: ['preferredLanguage', 'localStorage', 'baseLocale'],
+      }),
     ],
-    resolve: {
-      alias: {
-        '@plausible-analytics/tracker': '@plausible-analytics/tracker/plausible.js',
-      },
-    },
   };
 });

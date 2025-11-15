@@ -23,7 +23,7 @@ jobs:
         run: bun run build
         env:
           PUBLIC_SITE_HOST: ${{ vars.SITE_HOST }}
-          PUBLIC_PLAUSIBLE_HOST: ${{ secrets.PLAUSIBLE_HOST }}
+          PUBLIC_PLAUSIBLE_SCRIPT_SRC: ${{ secrets.PLAUSIBLE_SCRIPT_SRC }}
 
       - name: Lint
         run: bun run lint

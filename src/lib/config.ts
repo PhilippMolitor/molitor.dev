@@ -1,6 +1,6 @@
-import { PUBLIC_PLAUSIBLE_HOST, PUBLIC_SITE_HOST } from '$env/static/public';
+import { PUBLIC_PLAUSIBLE_SCRIPT_SRC, PUBLIC_SITE_HOST } from '$env/static/public';
 
 export const IS_LIVE = import.meta.env.PROD === true;
 export const SITE_HOST = PUBLIC_SITE_HOST || 'localhost:5173';
 
-export const PLAUSIBLE_HOST = PUBLIC_PLAUSIBLE_HOST || undefined;
+export const PLAUSIBLE_SCRIPT_SRC = PUBLIC_PLAUSIBLE_SCRIPT_SRC || undefined;

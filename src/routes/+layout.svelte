@@ -1,13 +1,8 @@
 <script lang="ts">
-import { onMount } from 'svelte';
-
+import { PLAUSIBLE_SCRIPT_SRC } from '$lib/config';
 import { m } from '$lib/i18n/messages';
 
 import '../app.css';
-
-onMount(async () => {
-  await import('$lib/utils/analytics').then(({ initAnalytics }) => initAnalytics());
-});
 
 let { children } = $props();
 </script>
@@ -17,6 +12,23 @@ let { children } = $props();
   <link rel="icon" href={favicon} />
   -->
   <title>{m.common__title()}</title>
+
+  {#if PLAUSIBLE_SCRIPT_SRC}
+    <script async src={PLAUSIBLE_SCRIPT_SRC}></script>
+    <script>
+    ((window.plausible =
+      window.plausible ||
+      function () {
+        (plausible.q = plausible.q || []).push(arguments);
+      }),
+      (plausible.init =
+        plausible.init ||
+        function (i) {
+          plausible.o = i || {};
+        }));
+    plausible.init();
+    </script>
+  {/if}
 </svelte:head>
 
 {@render children?.()}
