@@ -1,0 +1,8 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "common__title": "molitor.dev",
+  "common__socials_github": "GitHub",
+  "common__socials_github_url": "https://github.com/PhilippMolitor",
+  "coming_soon__subtitle": "Coming Soon",
+  "coming_soon__description": "I am working on my personal website, finally."
+}

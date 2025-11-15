@@ -1,0 +1,25 @@
+name: PR continuous integration
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+    branches: [main]
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Setup Tools
+        uses: jdx/mise-action@v3
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Lint
+        run: bun run lint
