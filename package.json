@@ -12,7 +12,7 @@
     "lint": "svelte-check && eslint . && prettier --check .",
     "fix": "eslint --fix . && prettier --write .",
     "format": "prettier --write .",
-    "clean": "rimraf node_modules .svelte-kit",
+    "clean": "rimraf node_modules .svelte-kit build src/lib/i18n/messages src/lib/i18n/*.js",
     "test": "xo"
   },
   "dependencies": {

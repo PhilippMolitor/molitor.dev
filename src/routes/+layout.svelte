@@ -21,10 +21,4 @@ let { children } = $props();
   <title>{m.common__title()}</title>
 </svelte:head>
 
-<div class="hidden">
-  {#each locales as locale (locale)}
-    <a href={localizeHref(page.url.pathname, { locale })}>{locale}</a>
-  {/each}
-</div>
-
 {@render children?.()}
