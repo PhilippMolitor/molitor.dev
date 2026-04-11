@@ -69,12 +69,15 @@ export default defineConfig(
         {
           groups: [
             ['^node:', '^bun:'],
-            ['^svelte($|/)'],
+            ['^svelte($|/)', '^\\$app($|/)'],
             ['^\\$lib/assets/'],
-            ['^@/lib/components/ui/', '^\\$lib/utils/ui', '^@lucide/svelte'],
+            ['^@/lib/components/ui/', '^\\$lib/utils/ui', '^@lucide/svelte($|/)'],
+            ['^\\$lib/i18n'],
             ['^@?\\w', '^\\w'],
-            ['^\\$lib/', '^\\$lib/components/', '^\\$lib/'],
+            ['^\\$lib/components/'],
+            ['^\\$lib/'],
             ['^\\.\\./', '^\\./', '^/'],
+            ['\\.css$'],
           ],
         },
       ],

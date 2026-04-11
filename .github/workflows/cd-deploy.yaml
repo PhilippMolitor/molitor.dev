@@ -13,6 +13,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
+      - name: Cache Bun
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-
+
       - name: Setup Tools
         uses: jdx/mise-action@v3
 
@@ -24,6 +32,8 @@ jobs:
         env:
           PUBLIC_SITE_HOST: ${{ vars.SITE_HOST }}
           PUBLIC_PLAUSIBLE_SCRIPT_SRC: ${{ secrets.PLAUSIBLE_SCRIPT_SRC }}
+          PUBLIC_ICLOUD_ALBUM_ID: ${{ secrets.ICLOUD_ALBUM_ID }}
+          IMPRINT_CONTACT_EMAIL: ${{ secrets.IMPRINT_CONTACT_EMAIL }}
 
       - name: Lint
         run: bun run lint

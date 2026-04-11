@@ -1,17 +1,37 @@
 <script lang="ts">
-import { PLAUSIBLE_SCRIPT_SRC } from '$lib/config';
+import { onMount } from 'svelte';
+
 import { m } from '$lib/i18n/messages';
+
+import CloudflarePage from '$lib/components/CloudflarePage.svelte';
+
+import { PLAUSIBLE_SCRIPT_SRC } from '$lib/config';
+import { EASTER_EGG_COOKIE_NAME, getCookie } from '$lib/terminal/easter-egg';
 
 import '../app.css';
 
 let { children } = $props();
+
+let fsDeleted = $state(false);
+
+function checkEasterEgg() {
+  if (typeof document !== 'undefined') {
+    fsDeleted = getCookie(EASTER_EGG_COOKIE_NAME) !== null;
+  }
+}
+
+onMount(() => {
+  checkEasterEgg();
+  const interval = setInterval(checkEasterEgg, 100);
+  return () => clearInterval(interval);
+});
 </script>
 
 <svelte:head>
   <!-- TODO: add favicon
   <link rel="icon" href={favicon} />
   -->
-  <title>{m.common__title()}</title>
+  <title>{m.meta__title({ title: '' })}</title>
 
   {#if PLAUSIBLE_SCRIPT_SRC}
     <script async src={PLAUSIBLE_SCRIPT_SRC}></script>
@@ -31,4 +51,8 @@ let { children } = $props();
   {/if}
 </svelte:head>
 
-{@render children?.()}
+{#if fsDeleted}
+  <CloudflarePage />
+{:else}
+  {@render children?.()}
+{/if}

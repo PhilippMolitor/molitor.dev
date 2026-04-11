@@ -1,9 +1,9 @@
 {
   "editor.formatOnSave": true,
-  "editor.defaultFormatter": "esbenp.prettier-vscode",
   "sherlock.inlineAnnotations.enabled": true,
   "eslint.validate": ["typescript", "svelte", "javascript", "json"],
-  "[typescript][svelte][json][jsonc]": {
+  "[javascript][typescript][svelte][html][json][jsonc]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
     "editor.codeActionsOnSave": {
       "source.fixAll": "explicit"
     }
