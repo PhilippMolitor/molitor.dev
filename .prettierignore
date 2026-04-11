@@ -10,3 +10,6 @@ bun.lockb
 
 # Paraglide
 src/lib/i18n/**
+
+# inlang project (tooling-managed)
+project.inlang/
