@@ -1,6 +1,4 @@
 <script lang="ts">
-import { m } from '$lib/i18n/messages';
-
 import { fetchPhotographyThumbnailExif } from '$lib/components/photography/exif';
 import PhotographyLightbox from '$lib/components/photography/PhotographyLightbox.svelte';
 import PhotographyThumbnailCard from '$lib/components/photography/PhotographyThumbnailCard.svelte';
@@ -16,7 +14,7 @@ let {
   padding = '0.75rem',
   sortBy = 'date-desc' as SortOrder,
   loading = false,
-  skeletonCount = 12,
+  skeletonCount = 16,
 } = $props<{
   items?: PhotographyItem[];
   columns?: number;
@@ -116,7 +114,6 @@ $effect(() => {
   style:--masonry-columns={columns}
   style:--masonry-gap={resolvedPadding}
   aria-busy={loading}
-  aria-label={loading ? m.photography__loading() : undefined}
 >
   {#if loading}
     {#each skeletonAspectClasses as aspectClass, i (i)}
@@ -132,6 +129,14 @@ $effect(() => {
     {/each}
   {/if}
 </div>
+
+{#if loading}
+  <div
+    class="pointer-events-none fixed inset-x-0 z-40 h-[min(24rem,64svh)] bg-[linear-gradient(to_top,var(--background)_0%,var(--background)_32%,transparent_86%)]"
+    style:bottom="var(--portfolio-nav-height, var(--portfolio-nav-height-fallback, 8.5rem))"
+    aria-hidden="true"
+  ></div>
+{/if}
 
 {#if !loading}
   <PhotographyLightbox bind:item={lightboxItem} items={sortedItems} />
