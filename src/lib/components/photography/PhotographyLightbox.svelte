@@ -18,8 +18,8 @@ import SquareIcon from '@lucide/svelte/icons/square';
 import { m } from '$lib/i18n/messages';
 
 import { formatDate, type PhotographyItem } from '$lib/components/photography/photography';
-import { usePhotographyThumbnailExif } from '$lib/components/photography/usePhotographyThumbnailExif.svelte';
 import PhotographyLightboxMinimap from '$lib/components/photography/PhotographyLightboxMinimap.svelte';
+import { usePhotographyThumbnailExif } from '$lib/components/photography/usePhotographyThumbnailExif.svelte';
 import { Button } from '$lib/components/ui/button';
 import { ButtonGroup } from '$lib/components/ui/button-group';
 import {

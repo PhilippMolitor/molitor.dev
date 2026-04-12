@@ -1,4 +1,8 @@
-export type { PhotographyImage, PhotographyItem, PhotographyMetadata } from '$lib/photography/types';
+export type {
+  PhotographyImage,
+  PhotographyItem,
+  PhotographyMetadata,
+} from '$lib/photography/types';
 
 export function formatDate(date: Date): string {
   const y = date.getFullYear();

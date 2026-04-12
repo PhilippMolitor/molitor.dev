@@ -5,9 +5,10 @@ import CalendarIcon from '@lucide/svelte/icons/calendar';
 import CameraIcon from '@lucide/svelte/icons/camera';
 import CopyrightIcon from '@lucide/svelte/icons/copyright';
 import MapPinIcon from '@lucide/svelte/icons/map-pin';
-import type { LucideIcon } from '@lucide/svelte';
 
 import { m } from '$lib/i18n/messages';
+
+import type { LucideIcon } from '@lucide/svelte';
 
 import {
   formatDate,
