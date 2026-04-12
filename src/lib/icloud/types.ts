@@ -8,7 +8,8 @@ export type WebstreamDerivative = {
 export type WebstreamPhoto = {
   photoGuid: string;
   caption?: string;
-  dateCreated?: string;
+  dateCreated?: string | number;
+  batchDateCreated?: string | number;
   derivatives: Record<string, WebstreamDerivative>;
 };
 

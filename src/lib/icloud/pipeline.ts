@@ -1,8 +1,24 @@
-import type { PhotographyItem, PhotographyMetadata } from '$lib/photography/types';
+import type { PhotographyItem } from '$lib/photography/types';
 
 import { ICLOUD_SHARED_STREAMS_ORIGIN } from './constants';
 import { fetchJson } from './cors-proxy';
 import type { WebasseturlsResponse, WebstreamPhoto, WebstreamResponse } from './types';
+
+function dateFromWebstreamField(value: string | number | undefined): Date | undefined {
+  if (value == null) return undefined;
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    const ms = value > 1e12 ? value : value * 1000;
+    const d = new Date(ms);
+    return Number.isNaN(d.getTime()) ? undefined : d;
+  }
+  if (typeof value === 'string') {
+    const t = value.trim();
+    if (!t) return undefined;
+    const d = new Date(t);
+    return Number.isNaN(d.getTime()) ? undefined : d;
+  }
+  return undefined;
+}
 
 function numericDerivativeKeys(derivatives: WebstreamPhoto['derivatives']): number[] {
   return Object.keys(derivatives)
@@ -74,19 +90,11 @@ export function mapPhotosToItems(
       if (fromPath) title = fromPath;
     }
 
-    let metadata: PhotographyMetadata | undefined;
-    if (photo.dateCreated) {
-      const d = new Date(photo.dateCreated);
-      if (!Number.isNaN(d.getTime())) {
-        metadata = { date: d };
-      }
-    }
-
     result.push({
       id: photo.photoGuid,
       title,
       image: { thumbnail: thumbnailUrl, original: originalUrl },
-      metadata,
+      metadata: { date: dateFromWebstreamField(photo.dateCreated) },
     });
   }
 

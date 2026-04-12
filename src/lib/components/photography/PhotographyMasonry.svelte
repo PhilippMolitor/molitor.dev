@@ -123,7 +123,7 @@ $effect(() => {
     {#each sortedItems as item (item.id)}
       <PhotographyThumbnailCard
         {item}
-        meta={{ ...item.meta, ...(exifByItemId[item.id] ?? {}) }}
+        meta={{ ...item.metadata, ...(exifByItemId[item.id] ?? {}) }}
         onOpen={() => openLightbox(item)}
       />
     {/each}
