@@ -29,7 +29,7 @@ let {
 onMount(() => attachPortfolioNavHeightSync());
 </script>
 
-<div class="flex min-h-screen w-full flex-col">
+<div class="flex min-h-svh w-full flex-col">
   <main class="flex-1">
     {@render children?.()}
   </main>

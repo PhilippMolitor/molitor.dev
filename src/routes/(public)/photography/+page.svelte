@@ -16,7 +16,6 @@ const album = useIcloudAlbum({
   streamCtag: null,
 });
 
-/** Read via `$derived.by` so updates from the hook’s internal `$state` stay tracked. */
 const loading = $derived.by(() => album.loading);
 const loadFailed = $derived.by(() => !album.loading && album.error != null);
 const items = $derived.by(() => album.data?.items ?? []);
@@ -29,7 +28,7 @@ const items = $derived.by(() => album.data?.items ?? []);
 <PortfolioBottomScrollInset
   class={cn(
     loadFailed &&
-      'flex min-h-[calc(100dvh-var(--portfolio-nav-height,var(--portfolio-nav-height-fallback,8.5rem)))] flex-col',
+      'flex min-h-[calc(100svh-var(--portfolio-nav-height,var(--portfolio-nav-height-fallback,8.5rem)))] flex-col',
   )}
 >
   <div class={cn('mx-auto w-full px-4 py-4', loadFailed && 'flex min-h-0 flex-1 flex-col')}>
