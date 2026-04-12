@@ -1,17 +1,12 @@
 <script lang="ts">
-import { cn } from '$lib/utils/ui';
-import ApertureIcon from '@lucide/svelte/icons/aperture';
-import CalendarIcon from '@lucide/svelte/icons/calendar';
-import CameraIcon from '@lucide/svelte/icons/camera';
-import CopyrightIcon from '@lucide/svelte/icons/copyright';
-import MapPinIcon from '@lucide/svelte/icons/map-pin';
-
 import { m } from '$lib/i18n/messages';
 
-import type { LucideIcon } from '@lucide/svelte';
-
-import { formatDate, type PhotographyItem } from '$lib/components/photography/photography';
+import { fetchPhotographyThumbnailExif } from '$lib/components/photography/exif';
 import PhotographyLightbox from '$lib/components/photography/PhotographyLightbox.svelte';
+import PhotographyThumbnailCard from '$lib/components/photography/PhotographyThumbnailCard.svelte';
+import PhotographyThumbnailSkeleton from '$lib/components/photography/PhotographyThumbnailSkeleton.svelte';
+
+import type { PhotographyItem, PhotographyMetadata } from '$lib/photography/types';
 
 type SortOrder = 'date-desc' | 'date-asc' | 'none';
 
@@ -27,7 +22,6 @@ let {
   columns?: number;
   padding?: string | number;
   sortBy?: SortOrder;
-  /** When true, show aspect-ratio skeletons instead of items (for initial load). */
   loading?: boolean;
   skeletonCount?: number;
 }>();
@@ -48,10 +42,12 @@ const sortedItems = $derived.by(() => {
 
 const resolvedPadding = $derived(typeof padding === 'number' ? `${padding}px` : padding);
 
-/** Landscape 3:2 vs portrait 2:3, scrambled per index; ~25% portrait (stable for SSR/hydration). */
+/** Spreads index across 32 bits before modulo so skeleton aspects look mixed but stay SSR/hydration-stable. */
+const SKELETON_ASPECT_MIX = 2_654_435_761;
+
 function skeletonAspectClass(i: number) {
-  const portrait = ((i * 2654435761 + 31) >>> 0) % 4 === 0;
-  return portrait ? 'aspect-[2/3]' : 'aspect-[3/2]';
+  const bucket = ((i * SKELETON_ASPECT_MIX + 31) >>> 0) % 4;
+  return bucket === 0 ? 'aspect-[2/3]' : 'aspect-[3/2]';
 }
 
 const skeletonAspectClasses = $derived(
@@ -74,35 +70,46 @@ $effect(() => {
 
 let lightboxItem = $state<PhotographyItem | null>(null);
 
-/** Thumbnail decode/load — fade in without a hard pop (cached images handled in @attach). */
-let thumbnailRevealed = $state<Record<string, boolean>>({});
-
-function revealThumbnail(id: string) {
-  if (thumbnailRevealed[id]) return;
-  thumbnailRevealed = { ...thumbnailRevealed, [id]: true };
-}
-
 function openLightbox(item: PhotographyItem) {
   lightboxItem = item;
 }
 
-function onTriggerKeydown(e: KeyboardEvent, item: PhotographyItem) {
-  if (e.key === 'Enter' || e.key === ' ') {
-    e.preventDefault();
-    openLightbox(item);
-  }
-}
-</script>
+let exifByItemId = $state<Record<string, Partial<PhotographyMetadata>>>({});
 
-{#snippet metaRow(Icon: LucideIcon, labelText: string, value: string)}
-  <div class="flex items-center gap-1.5">
-    <dt class="m-0 flex shrink-0 items-center gap-1 opacity-75">
-      <Icon class="size-3.5" />
-      {labelText}
-    </dt>
-    <dd class="m-0">{value}</dd>
-  </div>
-{/snippet}
+const exifBatchKey = $derived.by(() => {
+  if (loading) return '';
+  return [...new Set(sortedItems.map((i: PhotographyItem) => i.id))].sort().join('|');
+});
+
+let exifFetchGeneration = 0;
+
+$effect(() => {
+  void exifBatchKey;
+  exifByItemId = {};
+  exifFetchGeneration++;
+
+  if (loading || exifBatchKey === '') return;
+
+  const gen = exifFetchGeneration;
+  const list = sortedItems.filter((item: PhotographyItem) => {
+    const m = item.metadata;
+    if (m?.camera && m?.lens) return false;
+    return true;
+  });
+  if (list.length === 0) return;
+
+  void (async () => {
+    const entries = await Promise.all(
+      list.map(
+        async (item: PhotographyItem) =>
+          [item.id, await fetchPhotographyThumbnailExif(item, fetch)] as const,
+      ),
+    );
+    if (gen !== exifFetchGeneration) return;
+    exifByItemId = Object.fromEntries(entries);
+  })();
+});
+</script>
 
 <div
   class="columns-1 gap-x-(--masonry-gap) sm:[column-count:min(2,var(--masonry-columns))] lg:[column-count:var(--masonry-columns)]"
@@ -113,76 +120,15 @@ function onTriggerKeydown(e: KeyboardEvent, item: PhotographyItem) {
 >
   {#if loading}
     {#each skeletonAspectClasses as aspectClass, i (i)}
-      <article class="mb-(--masonry-gap) break-inside-avoid overflow-hidden rounded-xl last:mb-0">
-        <div
-          class={cn(
-            'w-full animate-pulse rounded-xl bg-linear-to-br from-muted/50 to-muted/20 dark:from-muted/30 dark:to-muted/10',
-            aspectClass,
-          )}
-          aria-hidden="true"
-        ></div>
-      </article>
+      <PhotographyThumbnailSkeleton {aspectClass} />
     {/each}
   {:else}
     {#each sortedItems as item (item.id)}
-      {@const meta = item.metadata}
-
-      <article
-        class="group relative mb-(--masonry-gap) break-inside-avoid overflow-hidden rounded-xl last:mb-0"
-      >
-        <div
-          class="relative m-0 block min-h-32 w-full cursor-zoom-in rounded-inherit border-0 bg-muted/25 p-0 text-left font-inherit text-inherit focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring dark:bg-muted/15"
-          role="button"
-          tabindex="0"
-          onclick={() => openLightbox(item)}
-          onkeydown={(e) => onTriggerKeydown(e, item)}
-        >
-          <img
-            class={cn(
-              'block h-auto w-full transition-[opacity,transform] duration-300 ease-out group-hover:scale-[1.02] group-focus-within:scale-[1.02]',
-              thumbnailRevealed[item.id] ? 'opacity-100' : 'opacity-0',
-            )}
-            src={item.image.thumbnail}
-            alt={item.title}
-            title={item.title}
-            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-            loading="lazy"
-            decoding="async"
-            onload={() => revealThumbnail(item.id)}
-            {@attach (node) => {
-              const el = node as HTMLImageElement;
-              if (el.complete && el.naturalWidth > 0) {
-                queueMicrotask(() => revealThumbnail(item.id));
-              }
-            }}
-          />
-          <div
-            class="pointer-events-none absolute inset-0 flex flex-col justify-end gap-2 bg-linear-to-t from-black/80 to-transparent p-3.5 text-white opacity-0 transition-opacity duration-200 ease-out group-hover:opacity-100 group-focus-within:opacity-100"
-          >
-            <p class="m-0 text-3xl font-semibold tracking-tight text-white/95">{item.title}</p>
-
-            <dl class="m-0 grid gap-1 text-xs">
-              {#if meta?.camera}
-                {@render metaRow(CameraIcon, m.photography__meta_camera(), meta.camera)}
-              {/if}
-              {#if meta?.lens}
-                {@render metaRow(ApertureIcon, m.photography__meta_lens(), meta.lens)}
-              {/if}
-              {#if meta?.location}
-                {@render metaRow(MapPinIcon, m.photography__meta_location(), meta.location)}
-              {/if}
-              {#if meta?.date}
-                {@render metaRow(CalendarIcon, m.photography__meta_date(), formatDate(meta.date))}
-              {/if}
-              {@render metaRow(
-                CopyrightIcon,
-                m.photography__meta_license(),
-                m.photography__license_cc_by_nc_nd(),
-              )}
-            </dl>
-          </div>
-        </div>
-      </article>
+      <PhotographyThumbnailCard
+        {item}
+        meta={{ ...item.meta, ...(exifByItemId[item.id] ?? {}) }}
+        onOpen={() => openLightbox(item)}
+      />
     {/each}
   {/if}
 </div>

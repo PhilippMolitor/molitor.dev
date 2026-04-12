@@ -18,6 +18,7 @@ import SquareIcon from '@lucide/svelte/icons/square';
 import { m } from '$lib/i18n/messages';
 
 import { formatDate, type PhotographyItem } from '$lib/components/photography/photography';
+import { usePhotographyThumbnailExif } from '$lib/components/photography/usePhotographyThumbnailExif.svelte';
 import PhotographyLightboxMinimap from '$lib/components/photography/PhotographyLightboxMinimap.svelte';
 import { Button } from '$lib/components/ui/button';
 import { ButtonGroup } from '$lib/components/ui/button-group';
@@ -41,6 +42,15 @@ let {
   items: PhotographyItem[];
   minimapTimeoutMs?: number | false;
 }>();
+
+const thumbnailExif = usePhotographyThumbnailExif({
+  fetchImpl: fetch,
+  getItem: () => item,
+});
+
+const detailMetadata = $derived(
+  item ? { ...item.metadata, ...(thumbnailExif.exifPartial ?? {}) } : undefined,
+);
 
 const minimapTimeoutEnabled = $derived(minimapTimeoutMs !== false && minimapTimeoutMs >= 0);
 
@@ -727,40 +737,40 @@ $effect(() => {
               arrowClasses="border border-border bg-popover"
             >
               <dl class="m-0 grid gap-1.5 text-xs">
-                {#if item.metadata?.camera}
+                {#if detailMetadata?.camera}
                   <div class="flex items-start gap-1.5">
                     <dt class="m-0 flex shrink-0 items-center gap-1 text-muted-foreground">
                       <CameraIcon class="size-3.5" />
                       {m.photography__meta_camera()}
                     </dt>
-                    <dd class="m-0 min-w-0">{item.metadata.camera}</dd>
+                    <dd class="m-0 min-w-0">{detailMetadata.camera}</dd>
                   </div>
                 {/if}
-                {#if item.metadata?.lens}
+                {#if detailMetadata?.lens}
                   <div class="flex items-start gap-1.5">
                     <dt class="m-0 flex shrink-0 items-center gap-1 text-muted-foreground">
                       <ApertureIcon class="size-3.5" />
                       {m.photography__meta_lens()}
                     </dt>
-                    <dd class="m-0 min-w-0">{item.metadata.lens}</dd>
+                    <dd class="m-0 min-w-0">{detailMetadata.lens}</dd>
                   </div>
                 {/if}
-                {#if item.metadata?.location}
+                {#if detailMetadata?.location}
                   <div class="flex items-start gap-1.5">
                     <dt class="m-0 flex shrink-0 items-center gap-1 text-muted-foreground">
                       <MapPinIcon class="size-3.5" />
                       {m.photography__meta_location()}
                     </dt>
-                    <dd class="m-0 min-w-0">{item.metadata.location}</dd>
+                    <dd class="m-0 min-w-0">{detailMetadata.location}</dd>
                   </div>
                 {/if}
-                {#if item.metadata?.date}
+                {#if detailMetadata?.date}
                   <div class="flex items-start gap-1.5">
                     <dt class="m-0 flex shrink-0 items-center gap-1 text-muted-foreground">
                       <CalendarIcon class="size-3.5" />
                       {m.photography__meta_date()}
                     </dt>
-                    <dd class="m-0 min-w-0">{formatDate(item.metadata.date)}</dd>
+                    <dd class="m-0 min-w-0">{formatDate(detailMetadata.date)}</dd>
                   </div>
                 {/if}
                 <div class="flex items-start gap-1.5">

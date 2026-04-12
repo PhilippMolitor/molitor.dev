@@ -21,6 +21,7 @@
   "blog__title": "Blog",
   "photography__title": "Fotografie",
   "photography__loading": "Fotos werden geladen…",
+  "photography__empty": "Noch keine Fotos.",
   "photography__load_failed_title": "Hier ist nichts erschienen",
   "photography__load_failed_description": "Die Fotos konnten nicht geladen werden. Bitte versuchen Sie es später erneut.",
   "photography__meta_camera": "Kamera",

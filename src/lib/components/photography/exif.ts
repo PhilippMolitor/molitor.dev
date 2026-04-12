@@ -1,7 +1,7 @@
 import type { Tags } from 'exifreader';
 import ExifReader from 'exifreader';
 
-import { fetchArrayBufferThroughCorsProxies } from '$lib/icloud/cors-proxy';
+import { fetchArrayBuffer } from '$lib/icloud/cors-proxy';
 
 import type { PhotographyItem, PhotographyMetadata } from './photography';
 
@@ -62,27 +62,35 @@ export function parseExifFromImageBuffer(
   return metadataFromExifTags(tags);
 }
 
+/** Fetches the thumbnail and parses camera/lens EXIF (same bytes the grid uses). */
+export async function fetchPhotographyThumbnailExif(
+  item: PhotographyItem,
+  fetchImpl: typeof fetch,
+): Promise<Partial<PhotographyMetadata>> {
+  try {
+    const buf = await fetchArrayBuffer(item.image.thumbnail, fetchImpl);
+    return parseExifFromImageBuffer(buf);
+  } catch {
+    return {};
+  }
+}
+
 export async function enrichPhotographyItemsWithThumbnailExif(
   items: PhotographyItem[],
   fetchImpl: typeof fetch,
 ): Promise<PhotographyItem[]> {
   return Promise.all(
     items.map(async (item) => {
-      try {
-        const buf = await fetchArrayBufferThroughCorsProxies(item.image.thumbnail, fetchImpl);
-        const exifPartial = parseExifFromImageBuffer(buf);
-        const hasExif = Object.keys(exifPartial).length > 0;
-        if (!hasExif) return item;
-        return {
-          ...item,
-          metadata: {
-            ...item.metadata,
-            ...exifPartial,
-          },
-        };
-      } catch {
-        return item;
-      }
+      const exifPartial = await fetchPhotographyThumbnailExif(item, fetchImpl);
+      const hasExif = Object.keys(exifPartial).length > 0;
+      if (!hasExif) return item;
+      return {
+        ...item,
+        metadata: {
+          ...item.metadata,
+          ...exifPartial,
+        },
+      };
     }),
   );
 }

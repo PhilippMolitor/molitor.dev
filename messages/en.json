@@ -25,6 +25,7 @@
   "blog__title": "Blog",
   "photography__title": "Photography",
   "photography__loading": "Loading photos…",
+  "photography__empty": "No photos to show yet.",
   "photography__load_failed_title": "Nothing showed up",
   "photography__load_failed_description": "Photos couldn’t load. Try again in a moment.",
   "photography__meta_camera": "Camera",

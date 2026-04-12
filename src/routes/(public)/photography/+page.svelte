@@ -1,34 +1,25 @@
 <script lang="ts">
-import { onMount } from 'svelte';
-
 import { cn } from '$lib/utils/ui';
 import ImageOffIcon from '@lucide/svelte/icons/image-off';
 
 import { m } from '$lib/i18n/messages';
 
-import type { PhotographyItem } from '$lib/components/photography/photography';
 import PhotographyMasonry from '$lib/components/photography/PhotographyMasonry.svelte';
 import PortfolioBottomScrollInset from '$lib/components/portfolio/PortfolioBottomScrollInset.svelte';
 
 import { ICLOUD_ALBUM_ID } from '$lib/config';
-import { fetchIcloudAlbum } from '$lib/icloud/pipeline';
+import { useIcloudAlbum } from '$lib/icloud/useIcloudAlbum.svelte';
 
-let items = $state<PhotographyItem[]>([]);
-let loading = $state(true);
-let loadFailed = $state(false);
-
-onMount(() => {
-  void (async () => {
-    try {
-      const data = await fetchIcloudAlbum(fetch, ICLOUD_ALBUM_ID, null);
-      items = data.items;
-    } catch {
-      loadFailed = true;
-    } finally {
-      loading = false;
-    }
-  })();
+const album = useIcloudAlbum({
+  fetchImpl: fetch,
+  albumId: ICLOUD_ALBUM_ID,
+  streamCtag: null,
 });
+
+/** Read via `$derived.by` so updates from the hook’s internal `$state` stay tracked. */
+const loading = $derived.by(() => album.loading);
+const loadFailed = $derived.by(() => !album.loading && album.error != null);
+const items = $derived.by(() => album.data?.items ?? []);
 </script>
 
 <svelte:head>
@@ -42,10 +33,6 @@ onMount(() => {
   )}
 >
   <div class={cn('mx-auto w-full px-4 py-4', loadFailed && 'flex min-h-0 flex-1 flex-col')}>
-    {#if loading}
-      <p class="sr-only" role="status">{m.photography__loading()}</p>
-    {/if}
-
     {#if loadFailed}
       <div class="flex flex-1 flex-col items-center justify-center gap-4 text-center" role="alert">
         <ImageOffIcon
@@ -64,8 +51,12 @@ onMount(() => {
       </div>
     {/if}
 
-    {#if loading || items.length > 0}
-      <PhotographyMasonry {items} {loading} columns={4} padding="1rem" />
+    {#if !loadFailed}
+      {#if loading || items.length > 0}
+        <PhotographyMasonry {items} {loading} columns={4} padding="1rem" />
+      {:else}
+        <p class="py-8 text-center text-sm text-muted-foreground">{m.photography__empty()}</p>
+      {/if}
     {/if}
   </div>
 </PortfolioBottomScrollInset>

@@ -1,8 +1,7 @@
-import { enrichPhotographyItemsWithThumbnailExif } from '$lib/components/photography/exif-metadata';
-import type { PhotographyItem, PhotographyMetadata } from '$lib/components/photography/photography';
+import type { PhotographyItem, PhotographyMetadata } from '$lib/photography/types';
 
 import { ICLOUD_SHARED_STREAMS_ORIGIN } from './constants';
-import { fetchJsonThroughCorsProxies } from './cors-proxy';
+import { fetchJson } from './cors-proxy';
 import type { WebasseturlsResponse, WebstreamPhoto, WebstreamResponse } from './types';
 
 function numericDerivativeKeys(derivatives: WebstreamPhoto['derivatives']): number[] {
@@ -101,7 +100,7 @@ export async function postSharedStreamsJson(
   body: unknown,
 ): Promise<unknown> {
   const url = `${ICLOUD_SHARED_STREAMS_ORIGIN}/${albumId}/${pathSuffix}`;
-  return fetchJsonThroughCorsProxies(
+  return fetchJson(
     url,
     {
       method: 'POST',
@@ -137,14 +136,21 @@ export async function fetchWebasseturls(
   return data as WebasseturlsResponse;
 }
 
-/**
- * Full pipeline: webstream → webasseturls → PhotographyItem[] (browser + CORS proxies).
- */
+export type IcloudAlbumResult = {
+  streamName?: string;
+  streamCtag?: string;
+  items: PhotographyItem[];
+};
+
 export async function fetchIcloudAlbum(
   fetchImpl: typeof fetch,
   albumId: string,
   streamCtag: string | null = null,
-): Promise<{ streamName?: string; streamCtag?: string; items: PhotographyItem[] }> {
+): Promise<IcloudAlbumResult> {
+  if (!albumId.trim()) {
+    return { items: [] };
+  }
+
   const web = await fetchWebstream(fetchImpl, albumId, streamCtag);
   const photos = web.photos ?? [];
   const guids = photos.map((p) => p.photoGuid);
@@ -153,8 +159,7 @@ export async function fetchIcloudAlbum(
   }
 
   const asset = await fetchWebasseturls(fetchImpl, albumId, guids);
-  const mapped = mapPhotosToItems(photos, asset);
-  const items = await enrichPhotographyItemsWithThumbnailExif(mapped, fetchImpl);
+  const items = mapPhotosToItems(photos, asset);
 
   return {
     streamName: web.streamName,
