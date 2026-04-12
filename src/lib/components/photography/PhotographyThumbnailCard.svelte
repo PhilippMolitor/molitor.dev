@@ -10,11 +10,7 @@ import { m } from '$lib/i18n/messages';
 
 import type { LucideIcon } from '@lucide/svelte';
 
-import {
-  formatDate,
-  type PhotographyItem,
-  type PhotographyMetadata,
-} from '$lib/components/photography/photography';
+import type { PhotographyItem, PhotographyMetadata } from '$lib/photography/types';
 
 let {
   item,
@@ -22,7 +18,6 @@ let {
   onOpen,
 }: {
   item: PhotographyItem;
-  /** Merged iCloud + EXIF fields for the overlay. */
   meta: PhotographyMetadata | undefined;
   onOpen: () => void;
 } = $props();
@@ -97,7 +92,11 @@ function onTriggerKeydown(e: KeyboardEvent) {
           {@render metaRow(MapPinIcon, m.photography__meta_location(), meta.location)}
         {/if}
         {#if meta?.date}
-          {@render metaRow(CalendarIcon, m.photography__meta_date(), formatDate(meta.date))}
+          {@render metaRow(
+            CalendarIcon,
+            m.photography__meta_date(),
+            m.photography__date_formatted({ date: meta.date }),
+          )}
         {/if}
         {@render metaRow(
           CopyrightIcon,

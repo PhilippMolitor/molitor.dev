@@ -1,5 +1,6 @@
+import type { PhotographyItem, PhotographyMetadata } from '$lib/photography/types';
+
 import { fetchPhotographyThumbnailExif } from './exif';
-import type { PhotographyItem, PhotographyMetadata } from './photography';
 
 export type UsePhotographyThumbnailExifOptions = {
   fetchImpl: typeof fetch;

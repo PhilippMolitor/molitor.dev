@@ -1,5 +1,6 @@
 <script lang="ts">
 import { fetchPhotographyThumbnailExif } from '$lib/components/photography/exif';
+import { masonryLayout } from '$lib/components/photography/masonry';
 import PhotographyLightbox from '$lib/components/photography/PhotographyLightbox.svelte';
 import PhotographyThumbnailCard from '$lib/components/photography/PhotographyThumbnailCard.svelte';
 import PhotographyThumbnailSkeleton from '$lib/components/photography/PhotographyThumbnailSkeleton.svelte';
@@ -7,6 +8,16 @@ import PhotographyThumbnailSkeleton from '$lib/components/photography/Photograph
 import type { PhotographyItem, PhotographyMetadata } from '$lib/photography/types';
 
 type SortOrder = 'date-desc' | 'date-asc' | 'none';
+
+function sortKeyTime(d: PhotographyMetadata['date']): number | undefined {
+  if (d == null) return undefined;
+  if (d instanceof Date) {
+    const t = d.getTime();
+    return Number.isNaN(t) ? undefined : t;
+  }
+  const t = new Date(d as string | number).getTime();
+  return Number.isNaN(t) ? undefined : t;
+}
 
 let {
   items = [],
@@ -29,18 +40,22 @@ const sortedItems = $derived.by(() => {
 
   const dir = sortBy === 'date-asc' ? 1 : -1;
   return [...items].sort((a, b) => {
-    const da = a.metadata?.date;
-    const db = b.metadata?.date;
-    if (!da && !db) return 0;
-    if (!da) return 1;
-    if (!db) return -1;
-    return (da.getTime() - db.getTime()) * dir;
+    const ta = sortKeyTime(a.metadata?.date);
+    const tb = sortKeyTime(b.metadata?.date);
+    if (ta == null && tb == null) return a.id.localeCompare(b.id);
+    if (ta == null) return 1;
+    if (tb == null) return -1;
+    const cmp = (ta - tb) * dir;
+    return cmp !== 0 ? cmp : a.id.localeCompare(b.id);
   });
 });
 
 const resolvedPadding = $derived(typeof padding === 'number' ? `${padding}px` : padding);
 
-/** Spreads index across 32 bits before modulo so skeleton aspects look mixed but stay SSR/hydration-stable. */
+const masonryLayoutKey = $derived(
+  loading ? `loading:${skeletonCount}` : sortedItems.map((i: PhotographyItem) => i.id).join(','),
+);
+
 const SKELETON_ASPECT_MIX = 2_654_435_761;
 
 function skeletonAspectClass(i: number) {
@@ -110,10 +125,11 @@ $effect(() => {
 </script>
 
 <div
-  class="columns-1 gap-x-(--masonry-gap) sm:[column-count:min(2,var(--masonry-columns))] lg:[column-count:var(--masonry-columns)]"
+  class="grid grid-flow-dense grid-cols-1 grid-rows-[masonry] items-start gap-(--masonry-gap) sm:grid-cols-2 lg:grid-cols-[repeat(var(--masonry-columns),minmax(0,1fr))] [&>article]:mb-0"
   style:--masonry-columns={columns}
   style:--masonry-gap={resolvedPadding}
   aria-busy={loading}
+  use:masonryLayout={{ layoutKey: masonryLayoutKey }}
 >
   {#if loading}
     {#each skeletonAspectClasses as aspectClass, i (i)}

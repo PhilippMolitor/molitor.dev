@@ -2,8 +2,7 @@ import type { Tags } from 'exifreader';
 import ExifReader from 'exifreader';
 
 import { fetchArrayBuffer } from '$lib/icloud/cors-proxy';
-
-import type { PhotographyItem, PhotographyMetadata } from './photography';
+import type { PhotographyItem, PhotographyMetadata } from '$lib/photography/types';
 
 export const EXIF_METADATA_TEMPLATES = {
   camera: '{Make} {Model}',

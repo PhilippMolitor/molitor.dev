@@ -17,7 +17,6 @@ import SquareIcon from '@lucide/svelte/icons/square';
 
 import { m } from '$lib/i18n/messages';
 
-import { formatDate, type PhotographyItem } from '$lib/components/photography/photography';
 import PhotographyLightboxMinimap from '$lib/components/photography/PhotographyLightboxMinimap.svelte';
 import { usePhotographyThumbnailExif } from '$lib/components/photography/usePhotographyThumbnailExif.svelte';
 import { Button } from '$lib/components/ui/button';
@@ -28,6 +27,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '$lib/components/ui/tooltip';
+
+import type { PhotographyItem } from '$lib/photography/types';
 
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 4;
@@ -770,7 +771,9 @@ $effect(() => {
                       <CalendarIcon class="size-3.5" />
                       {m.photography__meta_date()}
                     </dt>
-                    <dd class="m-0 min-w-0">{formatDate(detailMetadata.date)}</dd>
+                    <dd class="m-0 min-w-0">
+                      {m.photography__date_formatted({ date: detailMetadata.date })}
+                    </dd>
                   </div>
                 {/if}
                 <div class="flex items-start gap-1.5">
