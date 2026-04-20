@@ -209,3 +209,21 @@
     @apply bg-background text-foreground;
   }
 }
+
+@layer components {
+  /*
+    --portfolio-nav-height: set on :root by portfolio-nav-height.ts
+    --portfolio-nav-height-fallback: optional override on .portfolio-bottom-scroll-inset
+  */
+  .portfolio-bottom-scroll-inset {
+    --portfolio-nav-clearance: calc(
+      var(--portfolio-nav-height, var(--portfolio-nav-height-fallback, 8.5rem)) +
+        env(safe-area-inset-bottom, 0px)
+    );
+    padding-bottom: var(--portfolio-nav-clearance);
+  }
+
+  .min-h-scroll-with-portfolio-nav {
+    min-height: calc(100svh - var(--portfolio-nav-clearance));
+  }
+}

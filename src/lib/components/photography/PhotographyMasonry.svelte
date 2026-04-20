@@ -67,20 +67,6 @@ const skeletonAspectClasses = $derived(
   Array.from({ length: skeletonCount }, (_, i) => skeletonAspectClass(i)),
 );
 
-$effect(() => {
-  if (!loading || typeof document === 'undefined') return;
-  const html = document.documentElement;
-  const body = document.body;
-  const prevHtml = html.style.overflow;
-  const prevBody = body.style.overflow;
-  html.style.overflow = 'hidden';
-  body.style.overflow = 'hidden';
-  return () => {
-    html.style.overflow = prevHtml;
-    body.style.overflow = prevBody;
-  };
-});
-
 let lightboxItem = $state<PhotographyItem | null>(null);
 
 function openLightbox(item: PhotographyItem) {
@@ -148,8 +134,7 @@ $effect(() => {
 
 {#if loading}
   <div
-    class="pointer-events-none fixed inset-x-0 z-40 h-[min(24rem,64svh)] bg-[linear-gradient(to_top,var(--background)_0%,var(--background)_32%,transparent_86%)]"
-    style:bottom="var(--portfolio-nav-height, var(--portfolio-nav-height-fallback, 8.5rem))"
+    class="pointer-events-none fixed inset-x-0 bottom-(--portfolio-nav-clearance) z-40 h-[min(24rem,64svh)] bg-[linear-gradient(to_top,var(--background)_0%,var(--background)_32%,transparent_86%)]"
     aria-hidden="true"
   ></div>
 {/if}

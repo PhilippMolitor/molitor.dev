@@ -164,7 +164,7 @@ onMount(() => {
 
 <nav
   data-portfolio-nav
-  class="fixed bottom-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-t border-border shadow-lg"
+  class="fixed left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-t border-border shadow-lg bottom-[env(safe-area-inset-bottom,0px)]"
 >
   <div class="container mx-auto px-4">
     <div class="flex items-center justify-between gap-4 py-3">

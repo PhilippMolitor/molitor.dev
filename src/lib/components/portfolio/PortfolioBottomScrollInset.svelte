@@ -14,12 +14,6 @@ let {
 }>();
 </script>
 
-<style>
-.portfolio-bottom-scroll-inset {
-  padding-bottom: var(--portfolio-nav-height, var(--portfolio-nav-height-fallback, 8.5rem));
-}
-</style>
-
 <div
   class={cn('portfolio-bottom-scroll-inset', className)}
   style:--portfolio-nav-height-fallback={heightFallback}
