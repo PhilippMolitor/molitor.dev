@@ -26,9 +26,7 @@ const items = $derived.by(() => album.data?.items ?? []);
 </svelte:head>
 
 <PortfolioBottomScrollInset
-  class={cn(
-    loadFailed && 'flex min-h-scroll-with-portfolio-nav flex-col',
-  )}
+  class={cn(loadFailed && 'flex min-h-scroll-with-portfolio-nav flex-col')}
 >
   <div class={cn('mx-auto w-full px-4 py-4', loadFailed && 'flex min-h-0 flex-1 flex-col')}>
     {#if loadFailed}
