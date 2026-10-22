@@ -1,16 +1,17 @@
 <script lang="ts">
-import { cn } from '$lib/utils/ui';
+import { cn } from '#lib/utils/ui.js';
 import ApertureIcon from '@lucide/svelte/icons/aperture';
 import CalendarIcon from '@lucide/svelte/icons/calendar';
 import CameraIcon from '@lucide/svelte/icons/camera';
 import CopyrightIcon from '@lucide/svelte/icons/copyright';
 import MapPinIcon from '@lucide/svelte/icons/map-pin';
 
-import { m } from '$lib/i18n/messages';
+import { m } from '#lib/i18n/messages.js';
 
 import type { LucideIcon } from '@lucide/svelte';
 
-import type { PhotographyItem, PhotographyMetadata } from '$lib/photography/types';
+import { formatPhotographyDate } from '#lib/photography/format-date.js';
+import type { PhotographyItem, PhotographyMetadata } from '#lib/photography/types.js';
 
 let {
   item,
@@ -38,12 +39,12 @@ function onTriggerKeydown(e: KeyboardEvent) {
 </script>
 
 {#snippet metaRow(Icon: LucideIcon, labelText: string, value: string)}
-  <div class="flex items-center gap-1.5">
+  <div class="flex items-start gap-1.5">
     <dt class="m-0 flex shrink-0 items-center gap-1 opacity-75">
       <Icon class="size-3.5" />
       {labelText}
     </dt>
-    <dd class="m-0">{value}</dd>
+    <dd class="m-0 min-w-0">{value}</dd>
   </div>
 {/snippet}
 
@@ -95,7 +96,7 @@ function onTriggerKeydown(e: KeyboardEvent) {
           {@render metaRow(
             CalendarIcon,
             m.photography__meta_date(),
-            m.photography__date_formatted({ date: meta.date }),
+            formatPhotographyDate(meta.date),
           )}
         {/if}
         {@render metaRow(

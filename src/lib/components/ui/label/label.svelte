@@ -1,5 +1,5 @@
 <script lang="ts">
-import { cn } from '$lib/utils/ui';
+import { cn } from '#lib/utils/ui.js';
 
 import { Label as LabelPrimitive } from 'bits-ui';
 

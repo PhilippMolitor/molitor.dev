@@ -1,16 +1,16 @@
 <script lang="ts">
-import { cn } from '$lib/utils/ui';
+import { cn } from '#lib/utils/ui.js';
 
 let {
   words,
   separator = '\u00B7',
   class: className,
-} = $props<{
+}: {
   words: readonly string[];
   /** Shown between words; horizontal space comes from layout gap, not spaces in this string. */
   separator?: string;
   class?: string;
-}>();
+} = $props();
 
 const label = $derived(words.filter(Boolean).join(', '));
 </script>

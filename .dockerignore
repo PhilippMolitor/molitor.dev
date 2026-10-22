@@ -1,0 +1,16 @@
+.git
+.github
+**/*.local.toml
+.cursor
+.vscode
+.svelte-kit
+node_modules
+build
+.output
+.vercel
+.netlify
+.wrangler
+.env
+.env.*
+*.md
+.DS_Store

@@ -1,5 +1,5 @@
 <script lang="ts">
-import { cn, type WithoutChildrenOrChild } from '$lib/utils/ui';
+import { cn, type WithoutChildrenOrChild } from '#lib/utils/ui.js';
 import XIcon from '@lucide/svelte/icons/x';
 
 import { Dialog as DialogPrimitive } from 'bits-ui';

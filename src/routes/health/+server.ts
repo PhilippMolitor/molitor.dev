@@ -1,0 +1,7 @@
+import type { RequestHandler } from './$types';
+
+export const GET: RequestHandler = () => {
+  return new Response('ok', {
+    headers: { 'cache-control': 'no-store' },
+  });
+};

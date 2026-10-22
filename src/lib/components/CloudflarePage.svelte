@@ -36,9 +36,9 @@ export type CloudflarePageProps = {
 </script>
 
 <script lang="ts">
-import { cn } from '$lib/utils/ui';
+import { cn } from '#lib/utils/ui.js';
 
-import { m } from '$lib/i18n/messages';
+import { m } from '#lib/i18n/messages.js';
 
 const DEFAULT_HEADER_TIMESTAMP = '2026-04-10 20:49:20 UTC';
 const DEFAULT_RAY_ID = '0123456789abcdef';

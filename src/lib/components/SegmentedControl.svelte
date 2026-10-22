@@ -1,7 +1,7 @@
 <script lang="ts">
 import { tick } from 'svelte';
 
-import { cn } from '$lib/utils/ui';
+import { cn } from '#lib/utils/ui.js';
 
 import type { Component } from 'svelte';
 

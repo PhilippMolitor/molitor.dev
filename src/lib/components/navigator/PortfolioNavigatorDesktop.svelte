@@ -2,14 +2,14 @@
 import { onMount, type Snippet } from 'svelte';
 import { page } from '$app/state';
 
-import { cn } from '$lib/utils/ui';
+import { cn } from '#lib/utils/ui.js';
 
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from '$lib/components/ui/tooltip';
+} from '#lib/components/ui/tooltip/index.js';
 
 import type {
   PortfolioMainNavItem,
@@ -21,11 +21,11 @@ let {
   navItems = [],
   sideLinks = [],
   leftSection,
-} = $props<{
+}: {
   navItems?: PortfolioMainNavItem[];
   sideLinks?: PortfolioSideLinkItem[];
   leftSection?: Snippet;
-}>();
+} = $props();
 
 let activeSection = $state<string | null>(null);
 

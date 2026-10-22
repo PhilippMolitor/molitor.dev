@@ -1,5 +1,5 @@
 <script lang="ts">
-import { cn } from '$lib/utils/ui';
+import { cn } from '#lib/utils/ui.js';
 import SearchIcon from '@lucide/svelte/icons/search';
 
 import { Command as CommandPrimitive } from 'bits-ui';

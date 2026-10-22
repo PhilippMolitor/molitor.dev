@@ -1,5 +1,5 @@
 <script lang="ts">
-import { cn, type WithoutChild } from '$lib/utils/ui';
+import { cn, type WithoutChild } from '#lib/utils/ui.js';
 
 import { Select as SelectPrimitive } from 'bits-ui';
 

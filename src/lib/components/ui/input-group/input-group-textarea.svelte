@@ -1,9 +1,9 @@
 <script lang="ts">
-import { cn } from '$lib/utils/ui';
+import { cn } from '#lib/utils/ui.js';
 
 import type { ComponentProps } from 'svelte';
 
-import { Textarea } from '$lib/components/ui/textarea';
+import { Textarea } from '#lib/components/ui/textarea/index.js';
 
 let {
   ref = $bindable(null),

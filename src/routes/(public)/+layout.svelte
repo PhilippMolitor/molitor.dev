@@ -2,14 +2,14 @@
 import CameraIcon from '@lucide/svelte/icons/camera';
 import HomeIcon from '@lucide/svelte/icons/home';
 
-import { m } from '$lib/i18n/messages';
+import { m } from '#lib/i18n/messages.js';
 
 import type {
   PortfolioMainNavItem,
   PortfolioSideLinkItem,
-} from '$lib/components/navigator/portfolio-nav.types';
-import PortfolioLayout from '$lib/components/portfolio/PortfolioLayout.svelte';
-import ThemeSwitcher from '$lib/components/ThemeSwitcher.svelte';
+} from '#lib/components/navigator/portfolio-nav.types.js';
+import PortfolioLayout from '#lib/components/portfolio/PortfolioLayout.svelte';
+import ThemeSwitcher from '#lib/components/ThemeSwitcher.svelte';
 
 let { children } = $props();
 

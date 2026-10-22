@@ -1,8 +1,5 @@
 node_modules
 
-# Rasterized by vite-plugin-text-image
-static/text-images/
-
 .output
 .vercel
 .netlify

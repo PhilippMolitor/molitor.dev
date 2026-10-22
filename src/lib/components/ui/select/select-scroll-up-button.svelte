@@ -1,5 +1,5 @@
 <script lang="ts">
-import { cn, type WithoutChildrenOrChild } from '$lib/utils/ui';
+import { cn, type WithoutChildrenOrChild } from '#lib/utils/ui.js';
 import ChevronUpIcon from '@lucide/svelte/icons/chevron-up';
 
 import { Select as SelectPrimitive } from 'bits-ui';

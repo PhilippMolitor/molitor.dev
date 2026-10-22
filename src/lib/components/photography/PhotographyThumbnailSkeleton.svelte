@@ -1,5 +1,5 @@
 <script lang="ts">
-import { cn } from '$lib/utils/ui';
+import { cn } from '#lib/utils/ui.js';
 import Loader2Icon from '@lucide/svelte/icons/loader-2';
 
 let {

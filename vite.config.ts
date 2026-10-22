@@ -1,22 +1,20 @@
 import { paraglideVitePlugin } from '@inlang/paraglide-js';
+import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 import devtoolsJson from 'vite-plugin-devtools-json';
 
-import { textImage } from './vite-plugin-text-image';
-
 export default defineConfig(() => {
   return {
-    /** Avoid reload loops: text-image writes PNGs under static/ during transform. */
-    server: {
-      watch: {
-        ignored: ['**/static/text-images/**'],
-      },
-    },
     plugins: [
-      textImage(),
-      sveltekit(),
+      sveltekit({
+        preprocess: vitePreprocess(),
+        compilerOptions: { runes: true },
+        adapter: adapter(),
+        output: { bundleStrategy: 'split' },
+      }),
       devtoolsJson(),
       tailwindcss(),
       paraglideVitePlugin({

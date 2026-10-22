@@ -1,8 +1,13 @@
 <script lang="ts">
 import type { Action } from 'svelte/action';
 
-import { Terminal } from '$lib/terminal';
-import { FileSystem, NotADirectoryError, NotAFileError, PathNotFoundError } from '$lib/terminal/fs';
+import {
+  FileSystem,
+  NotADirectoryError,
+  NotAFileError,
+  PathNotFoundError,
+} from '#lib/terminal/fs.js';
+import { Terminal } from '#lib/terminal/index.js';
 
 import '@xterm/xterm/css/xterm.css';
 

@@ -1,12 +1,12 @@
 <script lang="ts">
 import { onMount } from 'svelte';
 
-import { m } from '$lib/i18n/messages';
+import { m } from '#lib/i18n/messages.js';
 
-import CloudflarePage from '$lib/components/CloudflarePage.svelte';
+import CloudflarePage from '#lib/components/CloudflarePage.svelte';
 
-import { PLAUSIBLE_SCRIPT_SRC } from '$lib/config';
-import { EASTER_EGG_COOKIE_NAME, getCookie } from '$lib/terminal/easter-egg';
+import { PLAUSIBLE_SCRIPT_SRC } from '#lib/config.js';
+import { EASTER_EGG_COOKIE_NAME, getCookie } from '#lib/terminal/easter-egg.js';
 
 import '../app.css';
 

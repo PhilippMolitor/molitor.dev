@@ -20,7 +20,7 @@ export type EmptyMediaVariant = VariantProps<typeof emptyMediaVariants>['variant
 <script lang="ts">
 import type { HTMLAttributes } from 'svelte/elements';
 
-import { cn, type WithElementRef } from '$lib/utils/ui';
+import { cn, type WithElementRef } from '#lib/utils/ui.js';
 
 let {
   ref = $bindable(null),

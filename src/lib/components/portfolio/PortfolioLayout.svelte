@@ -3,10 +3,10 @@ import { onMount } from 'svelte';
 
 import type { Snippet } from 'svelte';
 
-import type * as PortfolioNavTypes from '$lib/components/navigator/portfolio-nav.types';
-import { attachPortfolioNavHeightSync } from '$lib/components/navigator/portfolio-nav-height';
-import PortfolioNavigatorDesktop from '$lib/components/navigator/PortfolioNavigatorDesktop.svelte';
-import PortfolioNavigatorMobile from '$lib/components/navigator/PortfolioNavigatorMobile.svelte';
+import type * as PortfolioNavTypes from '#lib/components/navigator/portfolio-nav.types.js';
+import { attachPortfolioNavHeightSync } from '#lib/components/navigator/portfolio-nav-height.js';
+import PortfolioNavigatorDesktop from '#lib/components/navigator/PortfolioNavigatorDesktop.svelte';
+import PortfolioNavigatorMobile from '#lib/components/navigator/PortfolioNavigatorMobile.svelte';
 
 export type {
   PortfolioMainNavItem,
@@ -19,12 +19,12 @@ let {
   sideLinks = [],
   leftSection,
   children,
-} = $props<{
+}: {
   navItems?: PortfolioNavTypes.PortfolioMainNavItem[];
   sideLinks?: PortfolioNavTypes.PortfolioSideLinkItem[];
   leftSection?: Snippet;
   children?: Snippet;
-}>();
+} = $props();
 
 onMount(() => attachPortfolioNavHeightSync());
 </script>

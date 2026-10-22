@@ -1,11 +1,10 @@
 <script lang="ts">
-import { fetchPhotographyThumbnailExif } from '$lib/components/photography/exif';
-import { masonryLayout } from '$lib/components/photography/masonry';
-import PhotographyLightbox from '$lib/components/photography/PhotographyLightbox.svelte';
-import PhotographyThumbnailCard from '$lib/components/photography/PhotographyThumbnailCard.svelte';
-import PhotographyThumbnailSkeleton from '$lib/components/photography/PhotographyThumbnailSkeleton.svelte';
+import { masonryLayout } from '#lib/components/photography/masonry.js';
+import PhotographyLightbox from '#lib/components/photography/PhotographyLightbox.svelte';
+import PhotographyThumbnailCard from '#lib/components/photography/PhotographyThumbnailCard.svelte';
+import PhotographyThumbnailSkeleton from '#lib/components/photography/PhotographyThumbnailSkeleton.svelte';
 
-import type { PhotographyItem, PhotographyMetadata } from '$lib/photography/types';
+import type { PhotographyItem, PhotographyMetadata } from '#lib/photography/types.js';
 
 type SortOrder = 'date-desc' | 'date-asc' | 'none';
 
@@ -23,17 +22,17 @@ let {
   items = [],
   columns = 4,
   padding = '0.75rem',
-  sortBy = 'date-desc' as SortOrder,
+  sortBy = 'date-desc',
   loading = false,
   skeletonCount = 16,
-} = $props<{
+}: {
   items?: PhotographyItem[];
   columns?: number;
   padding?: string | number;
   sortBy?: SortOrder;
   loading?: boolean;
   skeletonCount?: number;
-}>();
+} = $props();
 
 const sortedItems = $derived.by(() => {
   if (sortBy === 'none') return items;
@@ -72,42 +71,6 @@ let lightboxItem = $state<PhotographyItem | null>(null);
 function openLightbox(item: PhotographyItem) {
   lightboxItem = item;
 }
-
-let exifByItemId = $state<Record<string, Partial<PhotographyMetadata>>>({});
-
-const exifBatchKey = $derived.by(() => {
-  if (loading) return '';
-  return [...new Set(sortedItems.map((i: PhotographyItem) => i.id))].sort().join('|');
-});
-
-let exifFetchGeneration = 0;
-
-$effect(() => {
-  void exifBatchKey;
-  exifByItemId = {};
-  exifFetchGeneration++;
-
-  if (loading || exifBatchKey === '') return;
-
-  const gen = exifFetchGeneration;
-  const list = sortedItems.filter((item: PhotographyItem) => {
-    const m = item.metadata;
-    if (m?.camera && m?.lens) return false;
-    return true;
-  });
-  if (list.length === 0) return;
-
-  void (async () => {
-    const entries = await Promise.all(
-      list.map(
-        async (item: PhotographyItem) =>
-          [item.id, await fetchPhotographyThumbnailExif(item, fetch)] as const,
-      ),
-    );
-    if (gen !== exifFetchGeneration) return;
-    exifByItemId = Object.fromEntries(entries);
-  })();
-});
 </script>
 
 <div
@@ -123,11 +86,7 @@ $effect(() => {
     {/each}
   {:else}
     {#each sortedItems as item (item.id)}
-      <PhotographyThumbnailCard
-        {item}
-        meta={{ ...item.metadata, ...(exifByItemId[item.id] ?? {}) }}
-        onOpen={() => openLightbox(item)}
-      />
+      <PhotographyThumbnailCard {item} meta={item.metadata} onOpen={() => openLightbox(item)} />
     {/each}
   {/if}
 </div>

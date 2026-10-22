@@ -1,20 +1,15 @@
 <script lang="ts">
-import { cn } from '$lib/utils/ui';
+import { cn } from '#lib/utils/ui.js';
 import ImageOffIcon from '@lucide/svelte/icons/image-off';
 
-import { m } from '$lib/i18n/messages';
+import { m } from '#lib/i18n/messages.js';
 
-import PhotographyMasonry from '$lib/components/photography/PhotographyMasonry.svelte';
-import PortfolioBottomScrollInset from '$lib/components/portfolio/PortfolioBottomScrollInset.svelte';
+import PhotographyMasonry from '#lib/components/photography/PhotographyMasonry.svelte';
+import PortfolioBottomScrollInset from '#lib/components/portfolio/PortfolioBottomScrollInset.svelte';
 
-import { ICLOUD_ALBUM_ID } from '$lib/config';
-import { useIcloudAlbum } from '$lib/icloud/useIcloudAlbum.svelte';
+import { useIcloudAlbum } from '#lib/icloud/useIcloudAlbum.svelte.js';
 
-const album = useIcloudAlbum({
-  fetchImpl: fetch,
-  albumId: ICLOUD_ALBUM_ID,
-  streamCtag: null,
-});
+const album = useIcloudAlbum({ fetchImpl: fetch });
 
 const loading = $derived.by(() => album.loading);
 const loadFailed = $derived.by(() => !album.loading && album.error != null);

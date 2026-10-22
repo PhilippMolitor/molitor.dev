@@ -1,5 +1,5 @@
 <script lang="ts">
-import { cn, type WithoutChildrenOrChild } from '$lib/utils/ui';
+import { cn, type WithoutChildrenOrChild } from '#lib/utils/ui.js';
 import CheckIcon from '@lucide/svelte/icons/check';
 import MinusIcon from '@lucide/svelte/icons/minus';
 

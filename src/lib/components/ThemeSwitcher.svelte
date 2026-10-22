@@ -7,7 +7,7 @@ import SunIcon from '@lucide/svelte/icons/sun';
 
 import SegmentedControl, {
   type SegmentedControlItem,
-} from '$lib/components/SegmentedControl.svelte';
+} from '#lib/components/SegmentedControl.svelte';
 
 type Theme = 'light' | 'dark' | 'system';
 

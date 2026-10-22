@@ -27,17 +27,6 @@
   "photography__meta_lens": "Objektiv",
   "photography__meta_location": "Ort",
   "photography__meta_date": "Datum",
-  "photography__date_formatted": [
-    {
-      "declarations": [
-        "input date",
-        "local formattedDate = date: datetime day=2-digit month=2-digit year=numeric"
-      ],
-      "match": {
-        "date=*": "{formattedDate}"
-      }
-    }
-  ],
   "photography__meta_license": "Lizenz",
   "photography__license_cc_by_nc_nd": "CC BY-NC-ND 4.0",
   "photography__lightbox_dialog_label": "Bildbetrachter",

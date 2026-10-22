@@ -1,15 +1,15 @@
 <script lang="ts">
-import { cn } from '$lib/utils/ui';
+import { cn } from '#lib/utils/ui.js';
 
 let {
   class: className,
   firstName,
   lastName,
-} = $props<{
+}: {
   firstName: string;
   lastName: string;
   class?: string;
-}>();
+} = $props();
 
 let rootEl = $state<HTMLElement | null>(null);
 let chromaMx = $state(0);

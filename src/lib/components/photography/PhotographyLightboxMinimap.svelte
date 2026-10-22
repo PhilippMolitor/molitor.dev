@@ -1,5 +1,5 @@
 <script lang="ts">
-import { cn } from '$lib/utils/ui';
+import { cn } from '#lib/utils/ui.js';
 
 // depending on aspect ratio, this is the size of the longer edge
 const MAX_EDGE_PX = 200;
@@ -14,7 +14,7 @@ let {
   panY,
   imageSrc,
   class: className,
-} = $props<{
+}: {
   viewportWidth: number;
   viewportHeight: number;
   imageWidth: number;
@@ -24,7 +24,7 @@ let {
   panY: number;
   imageSrc: string;
   class?: string;
-}>();
+} = $props();
 
 const ready = $derived(vw > 0 && vh > 0 && iw > 0 && ih > 0);
 

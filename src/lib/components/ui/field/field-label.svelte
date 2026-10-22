@@ -1,9 +1,9 @@
 <script lang="ts">
-import { cn } from '$lib/utils/ui';
+import { cn } from '#lib/utils/ui.js';
 
 import type { ComponentProps } from 'svelte';
 
-import { Label } from '$lib/components/ui/label/index.js';
+import { Label } from '#lib/components/ui/label/index.js';
 
 let {
   ref = $bindable(null),

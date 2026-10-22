@@ -1,0 +1,33 @@
+# Coolify: set the compose file to compose.prod.yaml.
+# Attach the public domain to service `web`, container port 3000.
+# Coolify's proxy terminates TLS. This service speaks HTTP.
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      PORT: '3000'
+      PROTOCOL_HEADER: x-forwarded-proto
+      HOST_HEADER: x-forwarded-host
+      PUBLIC_SITE_HOST: ${PUBLIC_SITE_HOST:-}
+      PUBLIC_PLAUSIBLE_SCRIPT_SRC: ${PUBLIC_PLAUSIBLE_SCRIPT_SRC:-}
+      ICLOUD_ALBUM_ID: ${ICLOUD_ALBUM_ID:-}
+      IMPRINT_CONTACT_EMAIL: ${IMPRINT_CONTACT_EMAIL:-}
+    expose:
+      - '3000'
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s

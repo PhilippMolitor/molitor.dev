@@ -1,7 +1,7 @@
 <script lang="ts">
 import { tick } from 'svelte';
 
-import { cn } from '$lib/utils/ui';
+import { cn } from '#lib/utils/ui.js';
 import { XIcon } from '@lucide/svelte';
 import ApertureIcon from '@lucide/svelte/icons/aperture';
 import CalendarIcon from '@lucide/svelte/icons/calendar';
@@ -15,20 +15,20 @@ import MinusIcon from '@lucide/svelte/icons/minus';
 import PlusIcon from '@lucide/svelte/icons/plus';
 import SquareIcon from '@lucide/svelte/icons/square';
 
-import { m } from '$lib/i18n/messages';
+import { m } from '#lib/i18n/messages.js';
 
-import PhotographyLightboxMinimap from '$lib/components/photography/PhotographyLightboxMinimap.svelte';
-import { usePhotographyThumbnailExif } from '$lib/components/photography/usePhotographyThumbnailExif.svelte';
-import { Button } from '$lib/components/ui/button';
-import { ButtonGroup } from '$lib/components/ui/button-group';
+import PhotographyLightboxMinimap from '#lib/components/photography/PhotographyLightboxMinimap.svelte';
+import { Button } from '#lib/components/ui/button/index.js';
+import { ButtonGroup } from '#lib/components/ui/button-group/index.js';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from '$lib/components/ui/tooltip';
+} from '#lib/components/ui/tooltip/index.js';
 
-import type { PhotographyItem } from '$lib/photography/types';
+import { formatPhotographyDate } from '#lib/photography/format-date.js';
+import type { PhotographyItem } from '#lib/photography/types.js';
 
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 4;
@@ -38,20 +38,13 @@ let {
   item = $bindable<PhotographyItem | null>(null),
   items,
   minimapTimeoutMs = 3000,
-} = $props<{
+}: {
   item?: PhotographyItem | null;
   items: PhotographyItem[];
   minimapTimeoutMs?: number | false;
-}>();
+} = $props();
 
-const thumbnailExif = usePhotographyThumbnailExif({
-  fetchImpl: fetch,
-  getItem: () => item,
-});
-
-const detailMetadata = $derived(
-  item ? { ...item.metadata, ...(thumbnailExif.exifPartial ?? {}) } : undefined,
-);
+const detailMetadata = $derived(item?.metadata);
 
 const minimapTimeoutEnabled = $derived(minimapTimeoutMs !== false && minimapTimeoutMs >= 0);
 
@@ -772,7 +765,7 @@ $effect(() => {
                       {m.photography__meta_date()}
                     </dt>
                     <dd class="m-0 min-w-0">
-                      {m.photography__date_formatted({ date: detailMetadata.date })}
+                      {formatPhotographyDate(detailMetadata.date)}
                     </dd>
                   </div>
                 {/if}

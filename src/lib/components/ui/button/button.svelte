@@ -1,7 +1,7 @@
 <script lang="ts" module>
 import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
 
-import { cn, type WithElementRef } from '$lib/utils/ui';
+import { cn, type WithElementRef } from '#lib/utils/ui.js';
 
 import { tv, type VariantProps } from 'tailwind-variants';
 

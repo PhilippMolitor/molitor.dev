@@ -1,7 +1,6 @@
-import type { PhotographyItem } from '$lib/photography/types';
+import type { PhotographyItem } from '#lib/photography/types.js';
 
-import { ICLOUD_SHARED_STREAMS_ORIGIN } from './constants';
-import { fetchJson } from './cors-proxy';
+import { parseIcloudShareLink } from './share-link';
 import type { WebasseturlsResponse, WebstreamPhoto, WebstreamResponse } from './types';
 
 function dateFromWebstreamField(value: string | number | undefined): Date | undefined {
@@ -101,33 +100,84 @@ export function mapPhotosToItems(
   return result;
 }
 
+function sharedStreamsUrl(origin: string, token: string, pathSuffix: string): string {
+  return `${origin}/${token}/${pathSuffix}`;
+}
+
+function mmeHostFrom330(response: Response, bodyText: string): string | null {
+  const header = response.headers.get('x-apple-mme-host')?.trim();
+  if (header) return header;
+  try {
+    const parsed: unknown = JSON.parse(bodyText);
+    if (
+      parsed &&
+      typeof parsed === 'object' &&
+      'X-Apple-MMe-Host' in parsed &&
+      typeof (parsed as { 'X-Apple-MMe-Host': unknown })['X-Apple-MMe-Host'] === 'string'
+    ) {
+      return (parsed as { 'X-Apple-MMe-Host': string })['X-Apple-MMe-Host'].trim() || null;
+    }
+  } catch {
+    // ignore non-JSON 330 bodies
+  }
+  return null;
+}
+
+/**
+ * POST JSON to sharedstreams. Follows Apple’s HTTP 330 host redirect at most once.
+ */
 export async function postSharedStreamsJson(
   fetchImpl: typeof fetch,
-  albumId: string,
+  origin: string,
+  token: string,
   pathSuffix: string,
   body: unknown,
 ): Promise<unknown> {
-  const url = `${ICLOUD_SHARED_STREAMS_ORIGIN}/${albumId}/${pathSuffix}`;
-  return fetchJson(
-    url,
-    {
+  let currentOrigin = origin.replace(/\/$/, '');
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const url = sharedStreamsUrl(currentOrigin, token, pathSuffix);
+    const response = await fetchImpl(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
+        Origin: 'https://www.icloud.com',
       },
       body: JSON.stringify(body),
-    },
-    fetchImpl,
-  );
+    });
+
+    const text = await response.text();
+
+    if (response.status === 330) {
+      if (attempt > 0) {
+        throw new Error(`sharedstreams 330 redirect loop for ${pathSuffix}`);
+      }
+      const host = mmeHostFrom330(response, text);
+      if (!host) {
+        throw new Error(`sharedstreams 330 without X-Apple-MMe-Host for ${pathSuffix}`);
+      }
+      currentOrigin = host.includes('://') ? host.replace(/\/$/, '') : `https://${host}`;
+      continue;
+    }
+
+    if (!response.ok) {
+      throw new Error(`sharedstreams HTTP ${response.status} for ${pathSuffix}`);
+    }
+
+    return JSON.parse(text) as unknown;
+  }
+
+  throw new Error(`sharedstreams request failed for ${pathSuffix}`);
 }
 
 export async function fetchWebstream(
   fetchImpl: typeof fetch,
-  albumId: string,
+  origin: string,
+  token: string,
   streamCtag: string | null,
 ): Promise<WebstreamResponse> {
-  const data = await postSharedStreamsJson(fetchImpl, albumId, 'sharedstreams/webstream', {
+  const data = await postSharedStreamsJson(fetchImpl, origin, token, 'sharedstreams/webstream', {
     streamCtag,
   });
   return data as WebstreamResponse;
@@ -135,10 +185,11 @@ export async function fetchWebstream(
 
 export async function fetchWebasseturls(
   fetchImpl: typeof fetch,
-  albumId: string,
+  origin: string,
+  token: string,
   photoGuids: string[],
 ): Promise<WebasseturlsResponse> {
-  const data = await postSharedStreamsJson(fetchImpl, albumId, 'sharedstreams/webasseturls', {
+  const data = await postSharedStreamsJson(fetchImpl, origin, token, 'sharedstreams/webasseturls', {
     photoGuids,
   });
   return data as WebasseturlsResponse;
@@ -152,21 +203,22 @@ export type IcloudAlbumResult = {
 
 export async function fetchIcloudAlbum(
   fetchImpl: typeof fetch,
-  albumId: string,
+  shareLinkOrToken: string,
   streamCtag: string | null = null,
 ): Promise<IcloudAlbumResult> {
-  if (!albumId.trim()) {
+  if (!shareLinkOrToken.trim()) {
     return { items: [] };
   }
 
-  const web = await fetchWebstream(fetchImpl, albumId, streamCtag);
+  const { origin, token } = parseIcloudShareLink(shareLinkOrToken);
+  const web = await fetchWebstream(fetchImpl, origin, token, streamCtag);
   const photos = web.photos ?? [];
   const guids = photos.map((p) => p.photoGuid);
   if (guids.length === 0) {
     return { streamName: web.streamName, streamCtag: web.streamCtag, items: [] };
   }
 
-  const asset = await fetchWebasseturls(fetchImpl, albumId, guids);
+  const asset = await fetchWebasseturls(fetchImpl, origin, token, guids);
   const items = mapPhotosToItems(photos, asset);
 
   return {

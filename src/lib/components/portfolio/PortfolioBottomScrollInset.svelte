@@ -1,5 +1,5 @@
 <script lang="ts">
-import { cn } from '$lib/utils/ui';
+import { cn } from '#lib/utils/ui.js';
 
 import type { Snippet } from 'svelte';
 
@@ -7,11 +7,11 @@ let {
   class: className,
   heightFallback = '8.5rem',
   children,
-} = $props<{
+}: {
   class?: string;
   heightFallback?: string;
   children?: Snippet;
-}>();
+} = $props();
 </script>
 
 <div

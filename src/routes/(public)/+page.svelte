@@ -1,13 +1,17 @@
 <script lang="ts">
-import HeroImage from '$lib/assets/photography/DSCF1692.jpeg';
+import HeroImage from '#lib/assets/photography/DSCF1692.jpeg';
 
-import { m } from '$lib/i18n/messages';
+import { m } from '#lib/i18n/messages.js';
 
-import HeroAnimatedName from '$lib/components/portfolio/HeroAnimatedName.svelte';
-import HeroTaglineWords from '$lib/components/portfolio/HeroTaglineWords.svelte';
-import ParallaxHeroBackground from '$lib/components/portfolio/ParallaxHeroBackground.svelte';
-import SafeArea from '$lib/components/portfolio/SafeArea.svelte';
+import HeroAnimatedName from '#lib/components/portfolio/HeroAnimatedName.svelte';
+import HeroTaglineWords from '#lib/components/portfolio/HeroTaglineWords.svelte';
+import ParallaxHeroBackground from '#lib/components/portfolio/ParallaxHeroBackground.svelte';
+import SafeArea from '#lib/components/portfolio/SafeArea.svelte';
 </script>
+
+<svelte:head>
+  <title>{m.meta__title({ title: '' })}</title>
+</svelte:head>
 
 <section id="about" class="relative h-svh w-full">
   <ParallaxHeroBackground src={HeroImage} alt="Phil standing on a metro platform" />

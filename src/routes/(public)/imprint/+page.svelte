@@ -1,7 +1,10 @@
 <script lang="ts">
-import ImprintSection from '$lib/components/imprint/ImprintSection.svelte';
-import PortfolioBottomScrollInset from '$lib/components/portfolio/PortfolioBottomScrollInset.svelte';
-import TextImage from '$lib/components/TextImage.svelte';
+import ImprintSection from '#lib/components/imprint/ImprintSection.svelte';
+import PortfolioBottomScrollInset from '#lib/components/portfolio/PortfolioBottomScrollInset.svelte';
+
+import type { PageProps } from './$types';
+
+let { data }: PageProps = $props();
 </script>
 
 <svelte:head>
@@ -34,10 +37,14 @@ import TextImage from '$lib/components/TextImage.svelte';
           <div class="space-y-1 leading-relaxed text-muted-foreground">
             <p class="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span>E-Mail:</span>
-              <TextImage
-                fromEnv="IMPRINT_CONTACT_EMAIL"
-                class="inline-block h-1lh w-auto max-w-full object-contain align-middle"
-              />
+              {#if data.contactEmailImage}
+                <img
+                  src={data.contactEmailImage}
+                  alt=""
+                  role="presentation"
+                  class="inline-block h-1lh w-auto max-w-full object-contain align-middle"
+                />
+              {/if}
             </p>
           </div>
         </ImprintSection>

@@ -6,12 +6,12 @@ let {
   desktopNavHeight = '5rem',
   marginRatio = 0.1,
   children,
-} = $props<{
+}: {
   mobileNavHeight?: string;
   desktopNavHeight?: string;
   marginRatio?: number;
   children?: Snippet;
-}>();
+} = $props();
 </script>
 
 <style>

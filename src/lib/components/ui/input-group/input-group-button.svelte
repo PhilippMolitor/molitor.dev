@@ -20,11 +20,11 @@ export type InputGroupButtonSize = VariantProps<typeof inputGroupButtonVariants>
 </script>
 
 <script lang="ts">
-import { cn } from '$lib/utils/ui';
+import { cn } from '#lib/utils/ui.js';
 
 import type { ComponentProps } from 'svelte';
 
-import { Button } from '$lib/components/ui/button/index.js';
+import { Button } from '#lib/components/ui/button/index.js';
 
 let {
   ref = $bindable(null),

@@ -1,7 +1,7 @@
 # General
 
-- This project is set up with bun.
-- Use `bun dev` to start the development server.
+- This project uses Node.js 26 and pnpm 12, both installed with mise.
+- Use `pnpm dev` to start the development server.
 - This project is a portfolio website built with the SvelteKit framework and Svelte version 5 (runes).
 
 # Styling
@@ -25,7 +25,7 @@
 - Example keys and their messages:
   - `page_projects__title`: "Projects"
   - `page_resume__section_prior_experience__title`: "Prior Experience"
-- Using translations in the code is done by importing the `m` object from the `$lib/i18n/messages` module: `import { m } from '$lib/i18n/messages';`
+- Using translations in the code is done by importing the `m` object from the `#lib/i18n/messages` module: `import { m } from '#lib/i18n/messages.js';`
 
 ## Adding a new translation
 

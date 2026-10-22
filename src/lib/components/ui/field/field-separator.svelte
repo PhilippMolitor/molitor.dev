@@ -1,11 +1,11 @@
 <script lang="ts">
 import type { HTMLAttributes } from 'svelte/elements';
 
-import { cn, type WithElementRef } from '$lib/utils/ui';
+import { cn, type WithElementRef } from '#lib/utils/ui.js';
 
 import type { Snippet } from 'svelte';
 
-import { Separator } from '$lib/components/ui/separator/index.js';
+import { Separator } from '#lib/components/ui/separator/index.js';
 
 let {
   ref = $bindable(null),

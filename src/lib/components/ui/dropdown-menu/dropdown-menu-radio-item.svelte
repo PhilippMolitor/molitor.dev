@@ -1,5 +1,5 @@
 <script lang="ts">
-import { cn, type WithoutChild } from '$lib/utils/ui';
+import { cn, type WithoutChild } from '#lib/utils/ui.js';
 import CircleIcon from '@lucide/svelte/icons/circle';
 
 import { DropdownMenu as DropdownMenuPrimitive } from 'bits-ui';

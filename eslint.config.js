@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 
 import { includeIgnoreFile } from '@eslint/compat';
 import js from '@eslint/js';
+import { loadConfig } from '@sveltejs/load-config';
 import { defineConfig } from 'eslint/config';
 import prettier from 'eslint-config-prettier';
 import importPlugin from 'eslint-plugin-import';
@@ -10,7 +11,7 @@ import svelte from 'eslint-plugin-svelte';
 import globals from 'globals';
 import ts from 'typescript-eslint';
 
-import svelteConfig from './svelte.config.js';
+const svelteConfig = (await loadConfig('./', { traverse: false }))?.config;
 
 const gitignorePath = fileURLToPath(new URL('./.gitignore', import.meta.url));
 
@@ -68,14 +69,14 @@ export default defineConfig(
         'error',
         {
           groups: [
-            ['^node:', '^bun:'],
+            ['^node:'],
             ['^svelte($|/)', '^\\$app($|/)'],
-            ['^\\$lib/assets/'],
-            ['^@/lib/components/ui/', '^\\$lib/utils/ui', '^@lucide/svelte($|/)'],
-            ['^\\$lib/i18n'],
+            ['^#lib/assets/'],
+            ['^#lib/utils/ui', '^@lucide/svelte($|/)'],
+            ['^#lib/i18n'],
             ['^@?\\w', '^\\w'],
-            ['^\\$lib/components/'],
-            ['^\\$lib/'],
+            ['^#lib/components/'],
+            ['^#lib/'],
             ['^\\.\\./', '^\\./', '^/'],
             ['\\.css$'],
           ],

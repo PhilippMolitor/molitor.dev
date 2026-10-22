@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 
-@import 'tw-animate-css';
+/* Package exports only expose this file under the CSS `style` condition, which the Node server build does not use. */
+@import '../node_modules/tw-animate-css/dist/tw-animate.css';
 
 @custom-variant dark {
   @media (prefers-color-scheme: dark) {

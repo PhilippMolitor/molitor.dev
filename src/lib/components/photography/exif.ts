@@ -1,8 +1,7 @@
 import type { Tags } from 'exifreader';
 import ExifReader from 'exifreader';
 
-import { fetchArrayBuffer } from '$lib/icloud/cors-proxy';
-import type { PhotographyItem, PhotographyMetadata } from '$lib/photography/types';
+import type { PhotographyItem, PhotographyMetadata } from '#lib/photography/types.js';
 
 export const EXIF_METADATA_TEMPLATES = {
   camera: '{Make} {Model}',
@@ -61,13 +60,17 @@ export function parseExifFromImageBuffer(
   return metadataFromExifTags(tags);
 }
 
-/** Fetches the thumbnail and parses camera/lens EXIF (same bytes the grid uses). */
+const EXIF_FETCH_CONCURRENCY = 8;
+
+/** Server-side thumbnail fetch. iCloud CDN URLs are not readable from the browser. */
 export async function fetchPhotographyThumbnailExif(
   item: PhotographyItem,
   fetchImpl: typeof fetch,
 ): Promise<Partial<PhotographyMetadata>> {
   try {
-    const buf = await fetchArrayBuffer(item.image.thumbnail, fetchImpl);
+    const response = await fetchImpl(item.image.thumbnail);
+    if (!response.ok) return {};
+    const buf = await response.arrayBuffer();
     return parseExifFromImageBuffer(buf);
   } catch {
     return {};
@@ -78,18 +81,32 @@ export async function enrichPhotographyItemsWithThumbnailExif(
   items: PhotographyItem[],
   fetchImpl: typeof fetch,
 ): Promise<PhotographyItem[]> {
-  return Promise.all(
-    items.map(async (item) => {
+  const enriched = new Array<PhotographyItem>(items.length);
+  let nextIndex = 0;
+
+  async function worker(): Promise<void> {
+    for (;;) {
+      const index = nextIndex++;
+      if (index >= items.length) return;
+
+      const item = items[index];
       const exifPartial = await fetchPhotographyThumbnailExif(item, fetchImpl);
-      const hasExif = Object.keys(exifPartial).length > 0;
-      if (!hasExif) return item;
-      return {
+      if (Object.keys(exifPartial).length === 0) {
+        enriched[index] = item;
+        continue;
+      }
+
+      enriched[index] = {
         ...item,
         metadata: {
           ...item.metadata,
           ...exifPartial,
         },
       };
-    }),
-  );
+    }
+  }
+
+  const workers = Math.min(EXIF_FETCH_CONCURRENCY, items.length);
+  await Promise.all(Array.from({ length: workers }, () => worker()));
+  return enriched;
 }
